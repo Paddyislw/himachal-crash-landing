@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIMACHAL | Paraglider</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-snow: #F7F4EE;
+            --ink-dark: #1C1B19;
+            --pine: #2A3D2E;
+            --sky-light: #C8DCE8;
+            --sky-mid: #A8C4D4;
+            --saffron: #D4703A;
+            --mist: #E0EAF0;
+            --snow-white: #F0EDE8;
+            --font-display: 'Cormorant Garamond', serif;
+            --font-sans: 'DM Sans', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-snow);
+            color: var(--ink-dark);
+            font-family: var(--font-sans);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3vh 3vw;
+            overflow: hidden;
+        }
+
+        .frame {
+            width: 100%;
+            height: 100%;
+            max-width: 1320px;
+            border: 3px solid var(--ink-dark);
+            border-radius: 20px;
+            background-color: var(--bg-snow);
+            display: flex;
+            flex-direction: column;
+            padding: 2.5rem 4rem;
+            overflow: hidden;
+        }
+
+        /* NAV */
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .brand-sub {
+            font-family: var(--font-sans);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-size: 0.75rem;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #888;
+        }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+
+        .nav-item {
+            font-family: var(--font-sans);
+            text-decoration: none;
+            color: var(--ink-dark);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0; height: 1px;
+            bottom: -3px; left: 0;
+            background: var(--saffron);
+            transition: width 0.3s;
+        }
+        .nav-item:hover::after { width: 100%; }
+
+        /* GAME LAYOUT */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr 260px;
+            gap: 2rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* CANVAS WRAPPER */
+        .canvas-wrapper {
+            position: relative;
+            border: 2px solid var(--ink-dark);
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #C8DCE8 0%, #A8C4D4 40%, #D8E8D0 70%, #B8D0A8 100%);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* OVERLAY screens */
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(247, 244, 238, 0.88);
+            backdrop-filter: blur(4px);
+            border-radius: 16px;
+            transition: opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .game-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay-eyebrow {
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--saffron);
+            margin-bottom: 0.5rem;
+        }
+
+        .overlay-title {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            font-weight: 700;
+            line-height: 0.85;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #2A3D2E 0%, #4a6741 30%, #8FB5C8 60%, #D4703A 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 6s ease infinite;
+            margin-bottom: 0.3rem;
+        }
+
+        .overlay-subtitle {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 300;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .overlay-score-wrap {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .overlay-score-label {
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        .overlay-score-num {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--pine);
+            line-height: 1;
+        }
+
+        .overlay-best {
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 0.2rem;
+        }
+
+        .btn-start {
+            background: var(--ink-dark);
+            color: var(--bg-snow);
+            border: none;
+            padding: 0.85rem 2.5rem;
+            border-radius: 100px;
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.15s;
+        }
+        .btn-start:hover { background: var(--saffron); transform: scale(1.04); }
+        .btn-start:active { transform: scale(0.97); }
+
+        .hint-text {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            color: #aaa;
+            margin-top: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* SIDE PANEL */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .panel-card {
+            border: 1.5px solid var(--ink-dark);
+            border-radius: 16px;
+            padding: 1.4rem 1.6rem;
+        }
+
+        .panel-label {
+            font-family: var(--font-sans);
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 0.4rem;
+        }
+
+        .panel-value {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--pine);
+        }
+
+        .panel-best {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            color: #aaa;
+            margin-top: 0.2rem;
+        }
+
+        /* HOW TO PLAY */
+        .how-card {
+            border: 1.5px solid rgba(28,27,25,0.2);
+            border-radius: 16px;
+            padding: 1.4rem 1.6rem;
+            flex: 1;
+        }
+
+        .how-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-style: italic;
+            font-weight: 400;
+            margin-bottom: 1rem;
+            color: var(--ink-dark);
+        }
+
+        .how-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .how-key {
+            background: var(--ink-dark);
+            color: var(--bg-snow);
+            border-radius: 6px;
+            padding: 0.2rem 0.6rem;
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            letter-spacing: 0.03em;
+        }
+
+        .how-desc {
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        /* DESTINATIONS */
+        .dest-card {
+            border: 1.5px solid rgba(28,27,25,0.15);
+            border-radius: 16px;
+            padding: 1.2rem 1.6rem;
+        }
+
+        .dest-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #888;
+            margin-bottom: 0.8rem;
+        }
+
+        .dest-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid rgba(28,27,25,0.08);
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+        }
+
+        .dest-row:last-child { border-bottom: none; }
+
+        .dest-name { font-weight: 500; }
+        .dest-alt { color: #aaa; font-style: italic; font-family: var(--font-display); }
+
+        /* FOOTER */
+        .frame-footer {
+            margin-top: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo-group { display: flex; align-items: center; gap: 1rem; }
+        .logo-text { font-family: var(--font-sans); font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+        .divider-v { height: 18px; width: 1px; background: var(--ink-dark); }
+        .logo-serif { font-family: var(--font-display); font-weight: 400; font-style: italic; font-size: 1rem; }
+        .footer-tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: #888; }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* NAV MODAL */
+        .nav-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 27, 25, 0.4);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .nav-modal-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .nav-modal {
+            background: var(--bg-snow);
+            border: 2px solid var(--ink-dark);
+            border-radius: 20px;
+            padding: 2.8rem 3.2rem;
+            max-width: 560px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.35s ease;
+            position: relative;
+        }
+        .nav-modal-backdrop.active .nav-modal {
+            transform: translateY(0) scale(1);
+        }
+        .nav-modal-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.4rem;
+            background: none;
+            border: 1.5px solid var(--ink-dark);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--ink-dark);
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-modal-close:hover {
+            background: var(--ink-dark);
+            color: var(--bg-snow);
+        }
+        .nav-modal-eyebrow {
+            font-family: var(--font-sans);
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--saffron);
+            margin-bottom: 0.4rem;
+        }
+        .nav-modal-heading {
+            font-family: var(--font-display);
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--pine);
+            line-height: 1;
+            margin-bottom: 1.5rem;
+        }
+        .nav-modal-section {
+            margin-bottom: 1.4rem;
+        }
+        .nav-modal-section:last-child {
+            margin-bottom: 0;
+        }
+        .nav-modal-section-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            font-style: italic;
+            color: var(--ink-dark);
+            margin-bottom: 0.5rem;
+        }
+        .nav-modal-text {
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            color: #555;
+            line-height: 1.6;
+        }
+        .nav-modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        .nav-modal-card {
+            border: 1.5px solid rgba(28,27,25,0.12);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .nav-modal-card:hover {
+            border-color: var(--saffron);
+            background: rgba(212, 112, 58, 0.04);
+        }
+        .nav-modal-card-name {
+            font-family: var(--font-sans);
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--ink-dark);
+            margin-bottom: 0.2rem;
+        }
+        .nav-modal-card-desc {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            color: #888;
+            line-height: 1.4;
+        }
+        .nav-modal-card-alt {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-style: italic;
+            color: var(--saffron);
+            margin-top: 0.3rem;
+        }
+        .nav-modal-list {
+            list-style: none;
+            padding: 0;
+        }
+        .nav-modal-list li {
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            color: #555;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(28,27,25,0.07);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-modal-list li:last-child { border-bottom: none; }
+        .nav-modal-list-label { font-weight: 500; color: var(--ink-dark); }
+        .nav-modal-list-meta { font-style: italic; font-family: var(--font-display); color: #aaa; font-size: 0.78rem; }
+
+        /* flash effect */
+        .flash {
+            position: absolute;
+            inset: 0;
+            background: white;
+            border-radius: 16px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.05s;
+            z-index: 5;
+        }
+        .flash.active { opacity: 0.6; }
+    </style>
+</head>
+<body>
+<div class="frame">
+
+    <header class="nav-header">
+        <div class="brand-sub">
+            Himachal Pradesh<br>
+            Devbhumi — Land of Gods
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-item" data-modal="destinations">Destinations</a>
+            <a href="#" class="nav-item" data-modal="experiences">Experiences</a>
+            <a href="#" class="nav-item" data-modal="guide">Travel Guide</a>
+        </nav>
+    </header>
+
+    <div class="game-layout">
+
+        <!-- CANVAS -->
+        <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="gameCanvas"></canvas>
+            <div class="flash" id="flash"></div>
+
+            <!-- START OVERLAY -->
+            <div class="game-overlay" id="startOverlay">
+                <p class="overlay-eyebrow">✦ Himachal Adventure ✦</p>
+                <h1 class="overlay-title">PARA-<br>GLIDER</h1>
+                <p class="overlay-subtitle">Soar through the Himalayas</p>
+                <button class="btn-start" id="startBtn">Begin Flight</button>
+                <p class="hint-text">Space / Click / Tap to flap</p>
+            </div>
+
+            <!-- DEAD OVERLAY -->
+            <div class="game-overlay hidden" id="deadOverlay">
+                <p class="overlay-eyebrow">✦ Flight Ended ✦</p>
+                <h1 class="overlay-title" style="font-size:3.5rem;margin-bottom:0.5rem;">CRASH<br>LANDING</h1>
+                <div class="overlay-score-wrap">
+                    <p class="overlay-score-label">Your Score</p>
+                    <p class="overlay-score-num" id="finalScore">0</p>
+                    <p class="overlay-best" id="bestScoreDisplay">Best: 0</p>
+                </div>
+                <button class="btn-start" id="restartBtn">Fly Again</button>
+                <p class="hint-text">Space / Click / Tap</p>
+            </div>
+        </div>
+
+        <!-- SIDE PANEL -->
+        <div class="side-panel">
+
+            <div class="panel-card">
+                <p class="panel-label">Altitude Score</p>
+                <p class="panel-value" id="scoreDisplay">0</p>
+                <p class="panel-best" id="bestDisplay">Best: 0</p>
+            </div>
+
+            <div class="how-card">
+                <p class="how-title">How to Fly</p>
+                <div class="how-row">
+                    <span class="how-key">SPACE</span>
+                    <span class="how-desc">Flap your paraglider wings upward</span>
+                </div>
+                <div class="how-row">
+                    <span class="how-key">CLICK</span>
+                    <span class="how-desc">Tap anywhere on the game to flap</span>
+                </div>
+                <div class="how-row">
+                    <span class="how-key">TOUCH</span>
+                    <span class="how-desc">Mobile tap support enabled</span>
+                </div>
+                <div class="how-row" style="margin-bottom:0">
+                    <span class="how-key" style="background:var(--pine)">TIP</span>
+                    <span class="how-desc">Pass between mountain peaks without touching them</span>
+                </div>
+            </div>
+
+            <div class="dest-card">
+                <p class="dest-title">Fly Over</p>
+                <div class="dest-row">
+                    <span class="dest-name">Spiti Valley</span>
+                    <span class="dest-alt">3,800m</span>
+                </div>
+                <div class="dest-row">
+                    <span class="dest-name">Rohtang Pass</span>
+                    <span class="dest-alt">3,978m</span>
+                </div>
+                <div class="dest-row">
+                    <span class="dest-name">Kinnaur Kailash</span>
+                    <span class="dest-alt">6,050m</span>
+                </div>
+                <div class="dest-row">
+                    <span class="dest-name">Bara Shigri</span>
+                    <span class="dest-alt">4,200m</span>
+                </div>
+                <div class="dest-row">
+                    <span class="dest-name">Hampta Pass</span>
+                    <span class="dest-alt">4,270m</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="frame-footer">
+        <div class="logo-group">
+            <span class="logo-text">HIMACHAL</span>
+            <div class="divider-v"></div>
+            <span class="logo-serif">Tourism</span>
+        </div>
+        <div class="footer-tag">#JawDropGuaranteed</div>
+        <div class="footer-tag">HP TOURISM BOARD</div>
+    </footer>
+
+    <!-- DESTINATIONS MODAL -->
+    <div class="nav-modal-backdrop" id="modal-destinations">
+        <div class="nav-modal">
+            <button class="nav-modal-close" aria-label="Close">&times;</button>
+            <p class="nav-modal-eyebrow">✦ Explore ✦</p>
+            <h2 class="nav-modal-heading">Destinations</h2>
+            <div class="nav-modal-grid">
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Spiti Valley</p>
+                    <p class="nav-modal-card-desc">The cold desert mountain valley, home to ancient monasteries and surreal landscapes.</p>
+                    <p class="nav-modal-card-alt">3,800m</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Manali</p>
+                    <p class="nav-modal-card-desc">Gateway to Rohtang and Solang. Adventure sports capital of Himachal.</p>
+                    <p class="nav-modal-card-alt">2,050m</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Shimla</p>
+                    <p class="nav-modal-card-desc">The Queen of Hills. Colonial architecture meets mountain charm on the Ridge.</p>
+                    <p class="nav-modal-card-alt">2,276m</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Dharamshala</p>
+                    <p class="nav-modal-card-desc">Home of the Dalai Lama. Tibetan culture nestled in the Dhauladhar range.</p>
+                    <p class="nav-modal-card-alt">1,457m</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Kinnaur</p>
+                    <p class="nav-modal-card-desc">Apple orchards, Kinnaur Kailash, and the dramatic Sutlej river gorge.</p>
+                    <p class="nav-modal-card-alt">2,320m</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Bir Billing</p>
+                    <p class="nav-modal-card-desc">Paragliding capital of India. Soar above the Kangra valley floor.</p>
+                    <p class="nav-modal-card-alt">2,400m</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPERIENCES MODAL -->
+    <div class="nav-modal-backdrop" id="modal-experiences">
+        <div class="nav-modal">
+            <button class="nav-modal-close" aria-label="Close">&times;</button>
+            <p class="nav-modal-eyebrow">✦ Adventure Awaits ✦</p>
+            <h2 class="nav-modal-heading">Experiences</h2>
+            <div class="nav-modal-grid">
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Paragliding</p>
+                    <p class="nav-modal-card-desc">Tandem flights from Bir Billing and Solang Valley with certified pilots.</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Trekking</p>
+                    <p class="nav-modal-card-desc">Hampta Pass, Pin Parvati, Triund — trails for every level.</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">River Rafting</p>
+                    <p class="nav-modal-card-desc">White-water rapids on the Beas and Sutlej rivers, Grade II to IV.</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Monastery Visits</p>
+                    <p class="nav-modal-card-desc">Key, Tabo, Dhankar — centuries-old Buddhist monasteries in Spiti.</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Skiing</p>
+                    <p class="nav-modal-card-desc">Winter slopes at Solang, Narkanda, and Kufri from December to February.</p>
+                </div>
+                <div class="nav-modal-card">
+                    <p class="nav-modal-card-name">Camping</p>
+                    <p class="nav-modal-card-desc">Riverside camps in Tirthan Valley, stargazing in Spiti's clear skies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRAVEL GUIDE MODAL -->
+    <div class="nav-modal-backdrop" id="modal-guide">
+        <div class="nav-modal">
+            <button class="nav-modal-close" aria-label="Close">&times;</button>
+            <p class="nav-modal-eyebrow">✦ Plan Your Trip ✦</p>
+            <h2 class="nav-modal-heading">Travel Guide</h2>
+            <div class="nav-modal-section">
+                <p class="nav-modal-section-title">Best Time to Visit</p>
+                <p class="nav-modal-text">March to June for pleasant weather and trekking. September to November for clear skies and post-monsoon beauty. December to February for snow and skiing.</p>
+            </div>
+            <div class="nav-modal-section">
+                <p class="nav-modal-section-title">How to Reach</p>
+                <ul class="nav-modal-list">
+                    <li>
+                        <span class="nav-modal-list-label">By Air</span>
+                        <span class="nav-modal-list-meta">Bhuntar, Gaggal, Shimla</span>
+                    </li>
+                    <li>
+                        <span class="nav-modal-list-label">By Rail</span>
+                        <span class="nav-modal-list-meta">Kalka → Shimla toy train</span>
+                    </li>
+                    <li>
+                        <span class="nav-modal-list-label">By Road</span>
+                        <span class="nav-modal-list-meta">NH-5, NH-3 from Delhi</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav-modal-section">
+                <p class="nav-modal-section-title">Essential Tips</p>
+                <p class="nav-modal-text">Carry layers — temperatures drop sharply after sunset. Inner Line Permits are required for Spiti and Kinnaur beyond Reckong Peo. Book accommodations early for peak season (May–June). Altitude sickness is common above 3,500m — acclimatize gradually.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const wrapper = document.getElementById('canvasWrapper');
+const startOverlay = document.getElementById('startOverlay');
+const deadOverlay = document.getElementById('deadOverlay');
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const bestDisplay = document.getElementById('bestDisplay');
+const finalScore = document.getElementById('finalScore');
+const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+const flash = document.getElementById('flash');
+
+// Resize canvas to wrapper
+function resize() {
+    canvas.width = wrapper.clientWidth;
+    canvas.height = wrapper.clientHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); if (!gameRunning) drawIdle(); });
+
+// ---- GAME STATE ----
+let gameRunning = false;
+let gameDead = false; // BUG FIX: track dead state separately
+let animFrame;
+let score = 0;
+let bestScore = 0;
+
+// Bird
+const GRAVITY = 0.45;
+const FLAP = -8.5;
+let bird = { x: 0, y: 0, vy: 0, w: 32, h: 22 };
+
+// Pipes (mountains)
+const PIPE_W = 68;
+const PIPE_GAP_MIN = 130;
+const PIPE_GAP_MAX = 175;
+const PIPE_SPEED_BASE = 2.6;
+let pipes = [];
+let pipeTimer = 0;
+let pipeInterval = 90; // frames
+let pipeSpeed = PIPE_SPEED_BASE;
+
+// Parallax layers
+let cloudX1 = 0, cloudX2 = 300, cloudX3 = 600;
+let bgMtnX = 0;
+let groundX = 0;
+
+function resetGame() {
+    score = 0;
+    scoreDisplay.textContent = '0';
+    bird.x = canvas.width * 0.22;
+    bird.y = canvas.height * 0.45;
+    bird.vy = 0;
+    pipes = [];
+    pipeTimer = 0;
+    pipeSpeed = PIPE_SPEED_BASE;
+    cloudX1 = 0; cloudX2 = canvas.width * 0.5; cloudX3 = canvas.width * 0.8;
+    bgMtnX = 0;
+    groundX = 0;
+}
+
+// ---- COLORS ----
+const C = {
+    skyTop: '#b8d4e8',
+    skyBot: '#d8eaf0',
+    mistTop: '#e0eef5',
+    mistBot: '#eef4f8',
+    snowPeak: '#f0ede8',
+    mountDark: '#2a3d2e',
+    mountMid: '#3d5838',
+    mountLight: '#5a7850',
+    ground: '#4a6038',
+    groundDark: '#2a3820',
+    pipeTop: '#2A3D2E',
+    pipeMid: '#3d5535',
+    pipeLight: '#516845',
+    saffron: '#D4703A',
+    ink: '#1C1B19',
+    birdBody: '#D4703A',
+    birdWing: '#F7F4EE',
+    birdAccent: '#1C1B19',
+    cloud: 'rgba(255,255,255,0.75)',
+    cloudStroke: 'rgba(200,220,230,0.5)',
+};
+
+// ---- DRAWING HELPERS ----
+
+function drawSky() {
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.72);
+    grad.addColorStop(0, C.skyTop);
+    grad.addColorStop(0.5, C.skyBot);
+    grad.addColorStop(1, C.mistBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawMistLayer(y, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const grad = ctx.createLinearGradient(0, y, 0, y + 60);
+    grad.addColorStop(0, 'rgba(224,238,245,0)');
+    grad.addColorStop(0.4, 'rgba(224,238,245,0.8)');
+    grad.addColorStop(1, 'rgba(224,238,245,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, y, canvas.width, 60);
+    ctx.restore();
+}
+
+function drawCloud(x, y, scale, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(28, -8, 18, 0, Math.PI * 2);
+    ctx.arc(-24, 4, 16, 0, Math.PI * 2);
+    ctx.arc(52, 2, 14, 0, Math.PI * 2);
+    ctx.fillStyle = C.cloud;
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawBgMountains(offsetX) {
+    const H = canvas.height;
+    const W = canvas.width;
+    // Far snowy range
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#d8e4ec';
+    ctx.beginPath();
+    const pts = [0,H*0.55, W*0.08,H*0.28, W*0.15,H*0.42, W*0.25,H*0.18, W*0.34,H*0.38, W*0.44,H*0.14, W*0.54,H*0.32, W*0.64,H*0.1, W*0.72,H*0.28, W*0.82,H*0.16, W*0.9,H*0.34, W,H*0.22, W,H*0.55];
+    ctx.moveTo(pts[0] + offsetX * 0.15, pts[1]);
+    for (let i = 2; i < pts.length; i+=2) ctx.lineTo(pts[i] + offsetX * 0.15, pts[i+1]);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow caps on far range
+    ctx.fillStyle = '#f0ede8';
+    ctx.globalAlpha = 0.5;
+    [[W*0.44,H*0.14],[W*0.64,H*0.1],[W*0.82,H*0.16],[W*0.25,H*0.18]].forEach(([px,py]) => {
+        const ox = offsetX * 0.15;
+        ctx.beginPath();
+        ctx.moveTo(px+ox - 30, py + 35);
+        ctx.lineTo(px+ox, py - 5);
+        ctx.lineTo(px+ox + 30, py + 35);
+        ctx.closePath();
+        ctx.fill();
+    });
+    ctx.restore();
+
+    // Mid pine range
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#3d5535';
+    ctx.beginPath();
+    const mid = [0,H*0.68, W*0.06,H*0.48, W*0.14,H*0.58, W*0.22,H*0.38, W*0.32,H*0.52, W*0.42,H*0.3, W*0.52,H*0.48, W*0.6,H*0.34, W*0.7,H*0.5, W*0.8,H*0.36, W*0.9,H*0.52, W,H*0.4, W,H*0.68];
+    ctx.moveTo(mid[0] + offsetX * 0.3, mid[1]);
+    for (let i = 2; i < mid.length; i+=2) ctx.lineTo(mid[i] + offsetX * 0.3, mid[i+1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawGround(offsetX) {
+    const H = canvas.height;
+    const W = canvas.width;
+    const groundY = H * 0.82;
+
+    // Ground gradient
+    const grad = ctx.createLinearGradient(0, groundY, 0, H);
+    grad.addColorStop(0, C.ground);
+    grad.addColorStop(0.4, '#3a5028');
+    grad.addColorStop(1, C.groundDark);
+    ctx.fillStyle = grad;
+
+    // Wavy ground top
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 10);
+    const seg = W / 8;
+    for (let i = 0; i <= 8; i++) {
+        const wx = i * seg;
+        const wy = groundY + Math.sin((wx + offsetX * 0.6) * 0.015) * 8;
+        ctx.lineTo(wx, wy);
+    }
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Grass texture lines
+    ctx.save();
+    ctx.globalAlpha = 0.4;
+    ctx.strokeStyle = '#4a6830';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < W; i += 18) {
+        const gx = ((i + offsetX * 0.6) % (W + 30)) - 15;
+        const gy = groundY + Math.sin((i + offsetX * 0.6) * 0.015) * 8;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx - 3, gy - 10);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(gx + 5, gy);
+        ctx.lineTo(gx + 8, gy - 9);
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+// Draw mountain pipe (top = pointing down, bot = pointing up)
+function drawPipe(x, topH, botY) {
+    const W = PIPE_W;
+    const H = canvas.height;
+
+    // TOP pipe (mountain pointing down from ceiling)
+    const tgrad = ctx.createLinearGradient(x, 0, x + W, 0);
+    tgrad.addColorStop(0, C.pipeTop);
+    tgrad.addColorStop(0.4, C.pipeMid);
+    tgrad.addColorStop(0.7, C.pipeLight);
+    tgrad.addColorStop(1, C.pipeTop);
+    ctx.fillStyle = tgrad;
+
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, topH - 28);
+    ctx.lineTo(x + W * 0.28, topH);
+    ctx.lineTo(x + W * 0.5, topH - 8);
+    ctx.lineTo(x + W * 0.72, topH);
+    ctx.lineTo(x + W, topH - 28);
+    ctx.lineTo(x + W, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow cap on top pipe tip
+    ctx.fillStyle = C.snowPeak;
+    ctx.beginPath();
+    ctx.moveTo(x + W * 0.28, topH);
+    ctx.lineTo(x + W * 0.5, topH - 8);
+    ctx.lineTo(x + W * 0.72, topH);
+    ctx.lineTo(x + W * 0.62, topH - 2);
+    ctx.lineTo(x + W * 0.5, topH - 14);
+    ctx.lineTo(x + W * 0.38, topH - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pipe edge shadow
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x + W - 10, 0, 10, topH - 28);
+    ctx.restore();
+
+    // Pine trees on top pipe
+    drawPines(x + 8, topH - 60, 4, -1);
+
+    // BOTTOM pipe (mountain pointing up from floor)
+    const bgrad = ctx.createLinearGradient(x, botY, x + W, botY);
+    bgrad.addColorStop(0, C.pipeTop);
+    bgrad.addColorStop(0.4, C.pipeMid);
+    bgrad.addColorStop(0.7, C.pipeLight);
+    bgrad.addColorStop(1, C.pipeTop);
+    ctx.fillStyle = bgrad;
+
+    ctx.beginPath();
+    ctx.moveTo(x, H);
+    ctx.lineTo(x, botY + 28);
+    ctx.lineTo(x + W * 0.28, botY);
+    ctx.lineTo(x + W * 0.5, botY + 8);
+    ctx.lineTo(x + W * 0.72, botY);
+    ctx.lineTo(x + W, botY + 28);
+    ctx.lineTo(x + W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow on bottom
+    ctx.fillStyle = C.snowPeak;
+    ctx.beginPath();
+    ctx.moveTo(x + W * 0.28, botY);
+    ctx.lineTo(x + W * 0.5, botY + 8);
+    ctx.lineTo(x + W * 0.72, botY);
+    ctx.lineTo(x + W * 0.62, botY + 2);
+    ctx.lineTo(x + W * 0.5, botY + 14);
+    ctx.lineTo(x + W * 0.38, botY + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x + W - 10, botY + 28, 10, H - botY - 28);
+    ctx.restore();
+
+    // Pine trees on bottom pipe
+    drawPines(x + 8, botY + 32, 4, 1);
+}
+
+function drawPines(startX, startY, count, dir) {
+    ctx.save();
+    ctx.fillStyle = '#1a3520';
+    ctx.globalAlpha = 0.7;
+    for (let i = 0; i < count; i++) {
+        const px = startX + i * 14;
+        const py = startY;
+        ctx.beginPath();
+        if (dir === 1) {
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - 6, py + 16);
+            ctx.lineTo(px + 6, py + 16);
+        } else {
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - 6, py - 16);
+            ctx.lineTo(px + 6, py - 16);
+        }
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+// BUG FIX: roundRect polyfill for browsers that don't support it
+function drawRoundRect(ctx, x, y, w, h, r) {
+    if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+    } else {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.arcTo(x + w, y, x + w, y + r, r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+        ctx.lineTo(x + r, y + h);
+        ctx.arcTo(x, y + h, x, y + h - r, r);
+        ctx.lineTo(x, y + r);
+        ctx.arcTo(x, y, x + r, y, r);
+        ctx.closePath();
+    }
+}
+
+// Paraglider bird
+function drawBird(x, y, vy) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Rotate based on velocity
+    const angle = Math.min(Math.max(vy * 0.04, -0.5), 0.8);
+    ctx.rotate(angle);
+
+    const W = bird.w;
+    const H = bird.h;
+
+    // Canopy (paraglider wing) - arc above
+    const wingSpan = W * 1.8;
+    ctx.fillStyle = C.saffron;
+    ctx.beginPath();
+    ctx.ellipse(0, -H * 0.6, wingSpan / 2, H * 0.45, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wing panels
+    ctx.strokeStyle = '#b85a28';
+    ctx.lineWidth = 1;
+    for (let i = -3; i <= 3; i++) {
+        const wx = (i / 3.2) * (wingSpan / 2);
+        ctx.beginPath();
+        ctx.moveTo(0, -H * 0.18);
+        ctx.lineTo(wx, -H * 0.6 + Math.abs(i) * 3);
+        ctx.stroke();
+    }
+
+    // Canopy highlight
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(-wingSpan * 0.15, -H * 0.72, wingSpan * 0.22, H * 0.12, -0.2, Math.PI, 0);
+    ctx.fill();
+    ctx.restore();
+
+    // Harness (body) — BUG FIX: use polyfill
+    ctx.fillStyle = C.ink;
+    drawRoundRect(ctx, -W * 0.18, -H * 0.2, W * 0.36, H * 0.55, 4);
+    ctx.fill();
+
+    // Helmet
+    ctx.fillStyle = C.saffron;
+    ctx.beginPath();
+    ctx.arc(0, -H * 0.22, W * 0.2, Math.PI, 0);
+    ctx.fill();
+
+    // Visor
+    ctx.fillStyle = '#1C1B19';
+    ctx.beginPath();
+    ctx.ellipse(W * 0.06, -H * 0.22, W * 0.12, H * 0.09, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.fillStyle = '#334';
+    ctx.fillRect(-W * 0.12, H * 0.3, W * 0.1, H * 0.22);
+    ctx.fillRect(W * 0.02, H * 0.3, W * 0.1, H * 0.22);
+
+    // Wind trail
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    for (let i = 1; i <= 3; i++) {
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5 - i * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(-W * 0.5 - i * 12, -H * 0.1 + i * 3);
+        ctx.lineTo(-W * 0.3 - i * 12, -H * 0.1 + i * 3);
+        ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+}
+
+function drawScore(score) {
+    ctx.save();
+    ctx.font = `bold ${Math.floor(canvas.height * 0.065)}px 'Cormorant Garamond', serif`;
+    ctx.fillStyle = 'rgba(28,27,25,0.12)';
+    ctx.textAlign = 'center';
+    ctx.fillText(score, canvas.width / 2 + 3, canvas.height * 0.11 + 3);
+    ctx.fillStyle = 'rgba(28,27,25,0.7)';
+    ctx.fillText(score, canvas.width / 2, canvas.height * 0.11);
+    ctx.restore();
+}
+
+// Spawn pipe
+function spawnPipe() {
+    const H = canvas.height;
+    const minTop = H * 0.12;
+    const maxTop = H * 0.55;
+    const gap = PIPE_GAP_MIN + Math.random() * (PIPE_GAP_MAX - PIPE_GAP_MIN);
+    const topH = minTop + Math.random() * (maxTop - minTop);
+    pipes.push({
+        x: canvas.width + PIPE_W,
+        topH: topH,
+        botY: topH + gap,
+        scored: false
+    });
+}
+
+// Collision detection
+function checkCollision() {
+    const H = canvas.height;
+    const bx = bird.x, by = bird.y;
+    const bw = bird.w * 0.55, bh = bird.h * 0.65;
+
+    // Ground
+    if (by + bh > H * 0.82) return true;
+    // Ceiling
+    if (by - bh < 0) return true;
+
+    for (const p of pipes) {
+        const px = p.x, pw = PIPE_W;
+        // Check horizontal overlap
+        if (bx + bw > px + 8 && bx - bw < px + pw - 8) {
+            // Top pipe
+            if (by - bh < p.topH) return true;
+            // Bottom pipe
+            if (by + bh > p.botY) return true;
+        }
+    }
+    return false;
+}
+
+function gameLoop() {
+    const H = canvas.height;
+    const W = canvas.width;
+
+    // Physics
+    bird.vy += GRAVITY;
+    bird.y += bird.vy;
+
+    // Move parallax
+    cloudX1 -= 0.4;
+    cloudX2 -= 0.6;
+    cloudX3 -= 0.9;
+    if (cloudX1 < -200) cloudX1 = W + 80;
+    if (cloudX2 < -180) cloudX2 = W + 60;
+    if (cloudX3 < -150) cloudX3 = W + 100;
+    bgMtnX -= 0.3;
+    groundX -= pipeSpeed * 0.8;
+
+    // Pipes
+    pipeTimer++;
+    if (pipeTimer >= pipeInterval) {
+        spawnPipe();
+        pipeTimer = 0;
+    }
+
+    for (const p of pipes) {
+        p.x -= pipeSpeed;
+        if (!p.scored && p.x + PIPE_W < bird.x) {
+            p.scored = true;
+            score++;
+            scoreDisplay.textContent = score;
+            // Speed up slightly
+            pipeSpeed = PIPE_SPEED_BASE + score * 0.07;
+            if (score > bestScore) bestScore = score;
+            bestDisplay.textContent = 'Best: ' + bestScore;
+        }
+    }
+
+    // Remove off-screen pipes
+    pipes = pipes.filter(p => p.x > -PIPE_W - 20);
+
+    // Draw
+    drawSky();
+    drawBgMountains(bgMtnX);
+
+    // Clouds
+    drawCloud(cloudX1, H * 0.12, 1.1, 0.7);
+    drawCloud(cloudX2, H * 0.08, 0.75, 0.5);
+    drawCloud(cloudX3, H * 0.18, 0.9, 0.6);
+    drawCloud(cloudX1 + W * 0.4, H * 0.22, 0.6, 0.4);
+
+    // Mist
+    drawMistLayer(H * 0.35, 0.3);
+    drawMistLayer(H * 0.55, 0.2);
+
+    // Draw pipes
+    for (const p of pipes) drawPipe(p.x, p.topH, p.botY);
+
+    // Ground
+    drawGround(groundX);
+
+    // Bird
+    drawBird(bird.x, bird.y, bird.vy);
+
+    // Score
+    drawScore(score);
+
+    // Collision
+    if (checkCollision()) {
+        // Flash
+        flash.classList.add('active');
+        setTimeout(() => flash.classList.remove('active'), 80);
+
+        gameRunning = false;
+        gameDead = true; // BUG FIX: mark as dead
+        cancelAnimationFrame(animFrame);
+        finalScore.textContent = score;
+        bestScoreDisplay.textContent = 'Best: ' + bestScore;
+        setTimeout(() => deadOverlay.classList.remove('hidden'), 300);
+        return;
+    }
+
+    animFrame = requestAnimationFrame(gameLoop);
+}
+
+function drawIdle() {
+    const H = canvas.height;
+    const W = canvas.width;
+    drawSky();
+    drawBgMountains(0);
+    drawCloud(W * 0.15, H * 0.12, 1.1, 0.7);
+    drawCloud(W * 0.55, H * 0.08, 0.75, 0.5);
+    drawCloud(W * 0.78, H * 0.18, 0.9, 0.6);
+    drawMistLayer(H * 0.35, 0.3);
+    drawMistLayer(H * 0.55, 0.2);
+    drawGround(0);
+    drawBird(W * 0.22, H * 0.45, -2);
+}
+
+function flap() {
+    if (!gameRunning) return;
+    bird.vy = FLAP;
+}
+
+// BUG FIX: helper to check if an overlay is currently visible
+function isOverlayVisible() {
+    return !startOverlay.classList.contains('hidden') || !deadOverlay.classList.contains('hidden');
+}
+
+function startGame() {
+    resetGame();
+    gameRunning = true;
+    gameDead = false; // BUG FIX: clear dead state
+    startOverlay.classList.add('hidden');
+    deadOverlay.classList.add('hidden');
+    bird.vy = FLAP;
+    // BUG FIX: cancel any existing animation frame before starting new loop
+    if (animFrame) cancelAnimationFrame(animFrame);
+    gameLoop();
+}
+
+// Input — BUG FIX: prevent double-firing by checking overlay state
+document.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+        e.preventDefault();
+        if (!gameRunning) {
+            // Only start if we're on start screen or dead screen
+            if (isOverlayVisible()) {
+                startGame();
+            }
+            return;
+        }
+        flap();
+    }
+});
+
+document.getElementById('canvasWrapper').addEventListener('click', (e) => {
+    // BUG FIX: Don't handle clicks that originated from overlay buttons
+    if (e.target.closest('.btn-start')) return;
+    // BUG FIX: If an overlay is showing, clicking the overlay area starts the game
+    if (!gameRunning && isOverlayVisible()) {
+        startGame();
+        return;
+    }
+    flap();
+});
+
+document.getElementById('canvasWrapper').addEventListener('touchstart', e => {
+    // BUG FIX: Don't handle touches on overlay buttons
+    if (e.target.closest('.btn-start')) return;
+    e.preventDefault();
+    if (!gameRunning && isOverlayVisible()) {
+        startGame();
+        return;
+    }
+    flap();
+}, { passive: false });
+
+startBtn.addEventListener('click', e => { e.stopPropagation(); startGame(); });
+restartBtn.addEventListener('click', e => { e.stopPropagation(); startGame(); });
+
+// Initial render
+drawIdle();
+
+// ---- NAV MODALS ----
+document.querySelectorAll('.nav-item[data-modal]').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        const modalId = 'modal-' + link.dataset.modal;
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.add('active');
+    });
+});
+
+document.querySelectorAll('.nav-modal-backdrop').forEach(backdrop => {
+    // Close button
+    const closeBtn = backdrop.querySelector('.nav-modal-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => backdrop.classList.remove('active'));
+    }
+    // Click outside modal to close
+    backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('active');
+    });
+});
+
+// Escape key closes modals
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.nav-modal-backdrop.active').forEach(m => m.classList.remove('active'));
+    }
+});
+</script>
+</body>
+</html>
